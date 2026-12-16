@@ -10,6 +10,9 @@ on:
       - published
   workflow_dispatch:
 
+env:
+  ARTIFACT_RETENTION_DAYS: 30
+
 permissions:
   contents: read
 
@@ -60,12 +63,14 @@ jobs:
           name: natmap-${{ env.BRANCH_NAME }}.tar.xz
           path: natmap-${{ env.BRANCH_NAME }}.tar.xz
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   linux:
     name: Linux
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: arm64
@@ -141,7 +146,8 @@ jobs:
           name: natmap-linux-${{ matrix.name }}
           path: natmap-linux-${{ matrix.name }}
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   windows-msvc-x64:
     name: Windows (MSVC, x64)
@@ -172,7 +178,8 @@ jobs:
           name: natmap-win-x64.exe
           path: natmap-win-x64.exe
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   windows-msvc-x86:
     name: Windows (MSVC, x86)
@@ -203,7 +210,8 @@ jobs:
           name: natmap-win-x86.exe
           path: natmap-win-x86.exe
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   windows-msvc-arm64:
     name: Windows (MSVC, arm64)
@@ -234,12 +242,14 @@ jobs:
           name: natmap-win-arm64.exe
           path: natmap-win-arm64.exe
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   macos:
     name: macOS
     runs-on: macos-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: arm64
@@ -262,7 +272,8 @@ jobs:
           name: natmap-darwin-${{ matrix.name }}
           path: natmap-darwin-${{ matrix.name }}
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   freebsd:
     name: FreeBSD
@@ -288,7 +299,8 @@ jobs:
           name: natmap-freebsd-x86_64
           path: natmap-freebsd-x86_64
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   release:
     name: Release
@@ -304,6 +316,7 @@ jobs:
       - freebsd
     if: github.event_name == 'release'
     permissions:
+      actions: read
       contents: write
     steps:
       - name: Checkout
@@ -316,12 +329,14 @@ jobs:
           path: release
           pattern: "natmap-*"
           merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
       - name: Upload artifacts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for i in release/natmap-*; do
-            gh release upload ${{ github.event.release.tag_name }} $i
+            gh release upload ${{ github.event.release.tag_name }} $i --clobber
           done
 
   snapshot:
@@ -340,6 +355,7 @@ jobs:
     concurrency:
       group: snapshot
     permissions:
+      actions: read
       contents: write
     steps:
       - name: Checkout
@@ -364,6 +380,8 @@ jobs:
           path: release
           pattern: "natmap-*"
           merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
       - name: Update snapshot tag
         if: steps.check.outputs.publish == 'true'
         run: |
@@ -438,6 +456,7 @@ jobs:
     needs: docker-prepare
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - arch: amd64
@@ -451,6 +470,7 @@ jobs:
           - arch: s390x
             natmap_arch: s390x
     permissions:
+      actions: read
       packages: write
       contents: read
     steps:
@@ -473,6 +493,8 @@ jobs:
         with:
           pattern: natmap-linux-${{matrix.natmap_arch}}
           path: ./tmp/artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
 
       - name: Build and push platform-specific image
         id: build
@@ -502,7 +524,8 @@ jobs:
           name: docker-digest-${{ matrix.arch }}
           path: /tmp/digests/*
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
 
   docker-merge:
     needs: [docker-prepare, docker-build-and-push]
@@ -519,6 +542,8 @@ jobs:
           path: /tmp/digests
           pattern: docker-digest-*
           merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.run_id }}
 
       - name: Prepare Buildx
         uses: docker/setup-buildx-action@v3
