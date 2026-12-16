@@ -10,6 +10,9 @@ on:
       - published
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   code-format:
     name: Code Format
@@ -300,6 +303,8 @@ jobs:
       - macos
       - freebsd
     if: github.event_name == 'release'
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -429,6 +434,9 @@ jobs:
             natmap_arch: riscv64
           - arch: s390x
             natmap_arch: s390x
+    permissions:
+      packages: write
+      contents: read
     steps:
       - uses: actions/checkout@v6
 
@@ -484,6 +492,10 @@ jobs:
     needs: [docker-prepare, docker-build-and-push]
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
+    permissions:
+      actions: write
+      packages: write
+      contents: read
     steps:
       - name: Download Digests
         uses: actions/download-artifact@v4
