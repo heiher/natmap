@@ -138,11 +138,11 @@ hev_conf_init (int argc, char *argv[])
         }
     }
 
-    if (!stun[0]) {
+    if (!stun[0] && (!taddr || !bport[0] || bport[1])) {
         return -1;
     }
 
-    if ((mode == SOCK_STREAM) && !http[0]) {
+    if (stun[0] && (mode == SOCK_STREAM) && !http[0]) {
         return -1;
     }
 

@@ -165,6 +165,20 @@ Add a port forward rule:
 * Internal port: 80
 * Others: keep default values
 
+### Direct mode
+
+```bash
+# TCP
+natmap -b 8080 -t 10.0.0.2 -p 80
+
+# UDP
+natmap -u -b 5353 -t 10.0.0.2 -p 53
+```
+
+If `-s` is not specified, this program just listens on the bind port and
+forwards to the target address, without NAT traversal. A fixed, non-zero bind
+port (`-b`) is required, and the notify script (`-e`) is not called.
+
 ### Script arguments
 
 ```
