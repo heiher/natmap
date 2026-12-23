@@ -92,9 +92,8 @@ get_addr (int family, int type, const char *addr, const char *port, int passive)
 }
 
 static int
-get_sock (struct addrinfo *ai)
+get_sock (struct addrinfo *ai, int reuse)
 {
-    const int reuse = 1;
     int family;
     int socktype;
     int res;
@@ -115,10 +114,12 @@ get_sock (struct addrinfo *ai)
         LOG (W);
     }
 
-    hev_task_io_socket_setsockopt (fd, SOL_SOCKET, SO_REUSEADDR, &reuse,
-                                   sizeof (int));
-    hev_task_io_socket_setsockopt (fd, SOL_SOCKET, SO_REUSEPORT, &reuse,
-                                   sizeof (int));
+    if (reuse) {
+        hev_task_io_socket_setsockopt (fd, SOL_SOCKET, SO_REUSEADDR, &reuse,
+                                       sizeof (int));
+        hev_task_io_socket_setsockopt (fd, SOL_SOCKET, SO_REUSEPORT, &reuse,
+                                       sizeof (int));
+    }
 
     return fd;
 }
@@ -203,7 +204,7 @@ hev_sock_client_base (int family, int type, const char *saddr,
         memcpy (paddr, dai->ai_addr, dai->ai_addrlen);
     }
 
-    fd = get_sock (sai);
+    fd = get_sock (sai, 1);
     if (fd < 0) {
         LOG (E);
         freeaddrinfo (sai);
@@ -293,7 +294,7 @@ hev_sock_client_stun (struct sockaddr *saddr, int type, const char *daddr,
         return -1;
     }
 
-    fd = get_sock (&sai);
+    fd = get_sock (&sai, 1);
     if (fd < 0) {
         LOG (E);
         freeaddrinfo (dai);
@@ -368,7 +369,7 @@ hev_sock_client_pfwd (int type, const char *addr, const char *port,
         return -1;
     }
 
-    fd = get_sock (ai);
+    fd = get_sock (ai, 0);
     if (fd < 0) {
         LOG (E);
         freeaddrinfo (ai);
@@ -422,7 +423,7 @@ hev_sock_server_pfwd (struct sockaddr *saddr, int type, const char *iface,
     ai.ai_family = baddr.ss_family;
     ai.ai_socktype = type;
 
-    fd = get_sock (&ai);
+    fd = get_sock (&ai, 1);
     if (fd < 0) {
         LOG (E);
         return -1;
