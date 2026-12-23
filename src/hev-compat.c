@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-compat.c
  Author      : hev <git@hev.cc>
- Copyright   : Copyright (c) 2026 xyz
+ Copyright   : Copyright (c) 2026 hev
  Description : Compatibility
  ============================================================================
  */

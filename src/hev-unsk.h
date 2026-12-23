@@ -2,7 +2,7 @@
  ============================================================================
  Name        : hev-unsk.h
  Author      : hev <git@hev.cc>
- Copyright   : Copyright (c) 2022 xyz
+ Copyright   : Copyright (c) 2022 hev
  Description : UDP NAT session keeper
  ============================================================================
  */
