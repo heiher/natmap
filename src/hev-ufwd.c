@@ -169,7 +169,7 @@ client_task_entry (void *data)
         s->active = 0;
         len = hev_task_io_socket_recvfrom (s->fd, buf, BUFSIZE, 0, NULL, NULL,
                                            io_yielder, &timeout);
-        if (len <= 0) {
+        if (len < 0) {
             if ((len == -2) && s->active) {
                 continue;
             }
@@ -178,7 +178,7 @@ client_task_entry (void *data)
 
         len = hev_task_io_socket_sendto (sfd, buf, len, 0, pa, s->alen, NULL,
                                          NULL);
-        if (len <= 0) {
+        if (len < 0) {
             break;
         }
     }
