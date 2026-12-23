@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-tnsk.h
- Author      : hev <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2022 xyz
  Description : TCP NAT session keeper
  ============================================================================

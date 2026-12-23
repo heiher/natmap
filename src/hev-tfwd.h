@@ -1,7 +1,7 @@
 /*
  ============================================================================
  Name        : hev-tfwd.h
- Author      : hev <r@hev.cc>
+ Author      : hev <git@hev.cc>
  Copyright   : Copyright (c) 2022 - 2025 xyz
  Description : TCP forwarder
  ============================================================================
