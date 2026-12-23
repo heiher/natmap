@@ -177,6 +177,15 @@ const char *hev_conf_mport (int port);
 const char *hev_conf_iface (void);
 
 /**
+ * hev_conf_oface:
+ *
+ * Get network interface name for outgoing connections of port forwarding.
+ *
+ * Returns: returns string.
+ */
+const char *hev_conf_oface (void);
+
+/**
  * hev_conf_daemon:
  *
  * Get is run as daemon.

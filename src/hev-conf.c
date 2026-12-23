@@ -39,6 +39,7 @@ static const char *taddr;
 static const char *tport;
 static const char *ttcca;
 static const char *iface;
+static const char *oface;
 
 const char *
 hev_conf_help (void)
@@ -68,6 +69,7 @@ hev_conf_help (void)
         "                     - <port>-<port>: sequential allocation within the range\n"
         "\n"
         "Forward options:\n"
+        " -I <interface>      network interface for outgoing connections\n"
         " -C <congestion>     TCP congestion control algorithm\n"
         " -T <timeout>        port forwarding timeout in seconds\n"
         " -t <address>        domain name or address of forward target\n"
@@ -83,7 +85,8 @@ hev_conf_init (int argc, char *argv[])
     int opt;
     char c;
 
-    while ((opt = getopt (argc, argv, "46udk:c:s:h:e:f:b:C:T:t:p:i:")) != -1) {
+    while ((opt = getopt (argc, argv, "46udk:c:s:h:e:f:b:I:C:T:t:p:i:")) !=
+           -1) {
         switch (opt) {
         case '4':
             type = AF_INET;
@@ -117,6 +120,9 @@ hev_conf_init (int argc, char *argv[])
             break;
         case 'b':
             sscanf (optarg, "%u%c%u", &bport[0], &c, &bport[1]);
+            break;
+        case 'I':
+            oface = optarg;
             break;
         case 'C':
             ttcca = optarg;
@@ -304,6 +310,12 @@ const char *
 hev_conf_iface (void)
 {
     return iface;
+}
+
+const char *
+hev_conf_oface (void)
+{
+    return oface;
 }
 
 int

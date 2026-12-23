@@ -108,6 +108,7 @@ session_new (struct sockaddr *saddr, socklen_t len)
 {
     const char *addr;
     const char *port;
+    const char *iface;
     Session *s;
     int mode;
     int fd;
@@ -115,11 +116,12 @@ session_new (struct sockaddr *saddr, socklen_t len)
     mode = hev_conf_mode ();
     addr = hev_conf_taddr ();
     port = hev_conf_tport ();
+    iface = hev_conf_oface ();
 
     if (strtoul (port, NULL, 10) == 0)
         port = hev_conf_mport (-1);
 
-    fd = hev_sock_client_pfwd (mode, addr, port);
+    fd = hev_sock_client_pfwd (mode, addr, port, iface);
     if (fd < 0) {
         LOG (E);
         return NULL;

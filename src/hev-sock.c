@@ -353,7 +353,8 @@ hev_sock_client_stun (struct sockaddr *saddr, int type, const char *daddr,
 }
 
 int
-hev_sock_client_pfwd (int type, const char *addr, const char *port)
+hev_sock_client_pfwd (int type, const char *addr, const char *port,
+                      const char *iface)
 {
     HevTask *task = hev_task_self ();
     struct addrinfo *ai;
@@ -371,6 +372,14 @@ hev_sock_client_pfwd (int type, const char *addr, const char *port)
     if (fd < 0) {
         LOG (E);
         freeaddrinfo (ai);
+        return -1;
+    }
+
+    res = bind_iface (fd, ai->ai_family, iface);
+    if (res < 0) {
+        LOGV (E, "Bind to interface %s failed: %s", iface, strerror (errno));
+        freeaddrinfo (ai);
+        hev_task_io_close (fd);
         return -1;
     }
 

@@ -39,6 +39,7 @@ client_task_entry (void *data)
     const char *addr;
     const char *port;
     const char *tcca;
+    const char *iface;
     int timeout;
     int mode;
     int sfd;
@@ -48,13 +49,14 @@ client_task_entry (void *data)
     mode = hev_conf_mode ();
     addr = hev_conf_taddr ();
     port = hev_conf_tport ();
+    iface = hev_conf_oface ();
     tcca = hev_conf_ttcca ();
     timeout = hev_conf_tmsec ();
 
     if (strtoul (port, NULL, 10) == 0)
         port = hev_conf_mport (-1);
 
-    dfd = hev_sock_client_pfwd (mode, addr, port);
+    dfd = hev_sock_client_pfwd (mode, addr, port, iface);
     if (dfd < 0) {
         LOG (W);
         hev_task_io_close (sfd);

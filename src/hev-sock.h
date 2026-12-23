@@ -57,12 +57,14 @@ int hev_sock_client_stun (struct sockaddr *saddr, int type, const char *daddr,
  * @type: socket type
  * @addr: destination addr
  * @port: destination port
+ * @iface: network interface
  *
  * Create a socket for port forwarding client.
  *
  * Returns: returns file descriptor on successful, otherwise returns -1.
  */
-int hev_sock_client_pfwd (int type, const char *addr, const char *port);
+int hev_sock_client_pfwd (int type, const char *addr, const char *port,
+                          const char *iface);
 
 /**
  * hev_sock_server_pfwd:

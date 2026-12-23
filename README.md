@@ -49,10 +49,10 @@ make ARCH=arm64
 `ARCH` is `x64` (default), `x86` or `arm64` and must match the developer
 prompt. Run `make clean` when switching between architectures.
 
-On native Windows there is no daemon mode (`-d`), no `-f` fwmark, and `-i`
-only accepts an IP address, not an interface name. The notify script (`-e`)
-must be directly executable, such as `.exe`, `.bat` or `.cmd`. Stop natmap
-with Ctrl+C.
+On native Windows there is no daemon mode (`-d`), no `-f` fwmark, no `-I`
+outgoing interface, and `-i` only accepts an IP address, not an interface name.
+The notify script (`-e`) must be directly executable, such as `.exe`, `.bat` or
+`.cmd`. Stop natmap with Ctrl+C.
 
 ## How to Use
 
@@ -83,6 +83,7 @@ Bind options:
                      - <port>-<port>: sequential allocation within the range
 
 Forward options:
+ -I <interface>      network interface for outgoing connections
  -C <congestion>     TCP congestion control algorithm
  -T <timeout>        port forwarding timeout in seconds
  -t <address>        domain name or address of forward target
@@ -147,6 +148,13 @@ natmap -u -s turn.cloudflare.com -b 443 -t 10.0.0.2 -p 443
 
 Similar to bind mode, this program will listen on bound port, accepts incoming
 connections, and forward them to target address.
+
+Use `-I` to bind the outgoing connections to a network interface, independently
+of the one specified by `-i`:
+
+```bash
+natmap -i eth0 -I br-lan -s turn.cloudflare.com -h example.com -b 80 -t 10.0.0.2 -p 80
+```
 
 Another way is to use firewall's DNAT to forward, and this way should uses bind
 mode.
